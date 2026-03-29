@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图片转 PDF</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: #0a0a0f;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 60px 20px;
+      color: #e0e0e0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2.4rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: rgba(255,255,255,0.35);
+      font-size: 0.9rem;
+      margin-bottom: 40px;
+    }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      background: rgba(77, 150, 255, 0.15);
+      border: 1px solid rgba(77, 150, 255, 0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #4d96ff;
+      flex-shrink: 0;
+    }
+
+    .step-content { flex: 1; }
+
+    .step-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .step-desc {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.4);
+    }
+
+    .btn {
+      padding: 14px 28px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4d96ff, #6bcb77);
+      color: #fff;
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(77,150,255,0.35); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .preview {
+      margin-top: 30px;
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .preview-title {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.4);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .preview-count {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.3);
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .preview-item {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+      position: relative;
+    }
+
+    .preview-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .preview-item .name {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0,0,0,0.6);
+      font-size: 0.6rem;
+      padding: 3px 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .action-area {
+      text-align: center;
+    }
+
+    .loading {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .loading.show { display: flex; }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid rgba(77,150,255,0.2);
+      border-top-color: #4d96ff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-text {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.5);
+    }
+
+    .not-supported {
+      background: rgba(255,107,107,0.1);
+      border: 1px solid rgba(255,107,107,0.25);
+      border-radius: 12px;
+      padding: 16px;
+      color: #ff6b6b;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .success {
+      background: rgba(107,203,119,0.1);
+      border: 1px solid rgba(107,203,119,0.25);
+      border-radius: 12px;
+      padding: 16px;
+      color: #6bcb77;
+      font-size: 0.9rem;
+      text-align: center;
+      margin-top: 16px;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      margin: 36px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>图片转 PDF</h1>
+    <p class="subtitle">将本地图片按顺序合并为一个 PDF 文件</p>
+
+    <div id="notSupported" class="not-supported" style="display:none">
+      请使用 Chrome、Edge 或其他支持目录选择 API 的浏览器
+    </div>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">选择目录</div>
+        <div class="step-desc">点击下方按钮，选择包含图片的文件夹</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 36px">
+      <button class="btn btn-primary" id="selectDirBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        选择目录
+      </button>
+    </div>
+
+    <hr class="divider">
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-title">预览图片</div>
+        <div class="step-desc">确认图片列表，拖动可调整顺序</div>
+      </div>
+    </div>
+
+    <div class="preview" id="previewSection" style="display:none">
+      <div class="preview-header">
+        <span class="preview-title">图片预览</span>
+        <span class="preview-count" id="previewCount"></span>
+      </div>
+      <div class="preview-grid" id="previewGrid"></div>
+      <div class="action-area">
+        <div class="loading" id="loading">
+          <div class="spinner"></div>
+          <div class="loading-text">正在生成 PDF...</div>
+        </div>
+        <button class="btn btn-primary" id="exportBtn" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          导出 PDF
+        </button>
+        <div id="successMsg" class="success" style="display:none">PDF 已生成并下载！</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const selectDirBtn = document.getElementById('selectDirBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const previewSection = document.getElementById('previewSection');
+    const previewGrid = document.getElementById('previewGrid');
+    const previewCount = document.getElementById('previewCount');
+    const loading = document.getElementById('loading');
+    const successMsg = document.getElementById('successMsg');
+    const notSupported = document.getElementById('notSupported');
+
+    const IMG_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp']);
+    let dirHandle = null;
+    let imageFiles = [];
+
+    if (!('showDirectoryPicker' in window)) {
+      notSupported.style.display = 'block';
+      selectDirBtn.disabled = true;
+    }
+
+    selectDirBtn.addEventListener('click', async () => {
+      try {
+        dirHandle = await window.showDirectoryPicker();
+        await loadImages();
+      } catch (e) {
+        if (e.name !== 'AbortError') console.error(e);
+      }
+    });
+
+    async function loadImages() {
+      imageFiles = [];
+      for await (const entry of dirHandle.values()) {
+        if (entry.kind === 'file') {
+          const ext = entry.name.split('.').pop().toLowerCase();
+          if (IMG_EXTENSIONS.has(ext)) {
+            imageFiles.push(entry);
+          }
+        }
+      }
+      imageFiles.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+      renderPreview();
+    }
+
+    async function renderPreview() {
+      if (imageFiles.length === 0) {
+        previewSection.style.display = 'none';
+        exportBtn.disabled = true;
+        return;
+      }
+
+      previewSection.style.display = 'block';
+      previewCount.textContent = `共 ${imageFiles.length} 张图片`;
+      exportBtn.disabled = false;
+      successMsg.style.display = 'none';
+
+      const frag = document.createDocumentFragment();
+      for (const file of imageFiles) {
+        const blob = await file.getFile();
+        const url = URL.createObjectURL(blob);
+        const div = document.createElement('div');
+        div.className = 'preview-item';
+        div.innerHTML = `<img src="${url}" alt="${file.name}"><div class="name">${file.name}</div>`;
+        frag.appendChild(div);
+      }
+      previewGrid.innerHTML = '';
+      previewGrid.appendChild(frag);
+    }
+
+    exportBtn.addEventListener('click', async () => {
+      if (imageFiles.length === 0) return;
+      loading.classList.add('show');
+      exportBtn.disabled = true;
+      successMsg.style.display = 'none';
+
+      try {
+        const images = [];
+        for (const file of imageFiles) {
+          const blob = await file.getFile();
+          const reader = new FileReader();
+          const dataUrl = await new Promise((resolve, reject) => {
+            reader.onload = e => resolve(e.target.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
+          images.push({ name: file.name, data: dataUrl });
+        }
+
+        const dirName = dirHandle.name || 'output';
+        const filename = `${dirName}_${Date.now()}.pdf`;
+
+        const res = await fetch('/api/export', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ images, filename })
+        });
+
+        if (!res.ok) throw new Error('生成失败');
+
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+
+        successMsg.style.display = 'block';
+      } catch (e) {
+        alert('导出失败: ' + e.message);
+      } finally {
+        loading.classList.remove('show');
+        exportBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

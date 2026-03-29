@@ -1,0 +1,109 @@
+# ========== 基础配置 ==========
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 临时文件
+*.tmp
+*.temp
+*.log
+*.swp
+*.swo
+*~
+
+# 备份文件
+*.bak
+*.backup
+
+
+# ========== Python (后端) ==========
+# 字节编译文件
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Flask
+instance/
+.webassets-cache
+*.pyc
+
+# 虚拟环境
+venv/
+env/
+.env
+.venv
+
+# pip
+*.egg-info/
+dist/
+build/
+*.egg
+
+# 测试
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# IDE
+.idea/
+*.iml
+
+
+# ========== Node.js / 前端 ==========
+# 依赖
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# 构建产物
+dist/
+build/
+out/
+
+# 前端缓存
+.cache/
+.npm/
+.yarn/
+
+# 打包文件
+*.zip
+*.tar.gz
+*.rar
+
+
+# ========== 前端资源 ==========
+# 图片/资源（不忽略 png/jpg 等资源文件）
+# 注释掉下面这行如果你想忽略编译输出
+# dist/assets/
+
+# 样式预处理
+*.scss.css
+*.sass.css
+
+
+# ========== Excel/文档生成 ==========
+# Excel 文件
+*.xlsx
+!requirements.txt
+
+# PPT 文件
+*.pptx
+
+# 记录目录（不忽略模板和说明）
+record/*.md
+record/*.html
+
+
+# ========== 其他 ==========
+# credentials
+credentials.json
+*.pem
+*.key
+
+# 本地配置
+.local/
+.local.json
+settings.local.json
